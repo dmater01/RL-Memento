@@ -244,7 +244,7 @@ async def ask_question_about_video(
     chat = await openai_client.chat.completions.create(
         model="gemini-2.5-pro-preview-05-06",
         messages=[{"role": "user", "content": user_message}],
-        max_tokens=512,
+        max_completion_tokens=512,
     )
     return chat.choices[0].message.content.strip()
 

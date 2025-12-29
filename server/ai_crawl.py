@@ -55,13 +55,13 @@ class OpenAIBackend:
     async def chat(
         self,
         messages: List[Dict[str, Any]],
-        max_tokens: int = 30000,
+        max_completion_tokens: int = 30000,
         temperature: float = 0.2,
     ) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
             "model": self.model,
             "messages": messages,
-            "max_tokens": max_tokens,
+            "max_completion_tokens": max_completion_tokens,
             "temperature": temperature,
         }
         resp = await self.client.chat.completions.create(**payload)
@@ -76,14 +76,14 @@ async def _extract_for_query(
     md: str,
     query: str,
     *,
-    max_tokens: int = 30000,
+    max_completion_tokens: int = 30000,
     temperature: float = 0.1,
 ) -> str:
     messages = [
         {"role": "system", "content": EXTRACTOR_SYSTEM_PROMPT},
         {"role": "user", "content": f"User Query:\n{query}\n\nPage Markdown (verbatim):\n\n{md}"},
     ]
-    res = await backend.chat(messages=messages, max_tokens=max_tokens, temperature=temperature)
+    res = await backend.chat(messages=messages, max_completion_tokens=max_completion_tokens, temperature=temperature)
     return (res["content"] or "").strip()
 
 async def _crawl_markdown(url: str) -> str:
@@ -98,7 +98,7 @@ async def _crawl_and_extract(
     url: str,
     query: str,
     *,
-    max_tokens: int = 30000,
+    max_completion_tokens: int = 30000,
     temperature: float = 0.1,
 ) -> str:
     logger.info(f"Crawling: {url}")
@@ -109,7 +109,7 @@ async def _crawl_and_extract(
         backend,
         md,
         query=query,
-        max_tokens=max_tokens,
+        max_completion_tokens=max_completion_tokens,
         temperature=temperature,
     )
 
@@ -123,7 +123,7 @@ async def crawl_extract(
     url: str,
     query: str,
     temperature: float = 0.1,
-    max_tokens: int = 30000,
+    max_completion_tokens: int = 30000,
 ) -> str:
     """
     Crawl a URL to Markdown and extract only the content relevant to the query.
@@ -136,7 +136,7 @@ async def crawl_extract(
         The information need; used to extract only the most relevant snippets from the page Markdown.
     temperature : float, optional (default: 0.1)
         Sampling temperature for the extraction model.
-    max_tokens : int, optional (default: 1400)
+    max_completion_tokens : int, optional (default: 1400)
         Maximum tokens allowed in the extraction model response.
 
     Returns
@@ -153,7 +153,7 @@ async def crawl_extract(
         url=url,
         query=query,
         temperature=temperature,
-        max_tokens=max_tokens,
+        max_completion_tokens=max_completion_tokens,
     )
 
 # --------------------------------------------------------------------------- #
